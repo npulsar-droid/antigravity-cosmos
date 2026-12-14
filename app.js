@@ -1,12 +1,12 @@
 /**
- * ANTIGRAVITY COSMOS — Browser-Native Mini Mitaka × General-Relativistic Black Hole
+ * ANTIGRAVITY COSMOS — 18-Order Logarithmic Universe × General-Relativistic Black Hole
  * Zero external dependencies: Pure WebGL2 (GLSL 300 es) + 80,000 GPU Point-Cloud Stars/Galaxies
  * + Nano Banana 3 Seamless Cosmic Textures + Procedural Web Audio Cosmic Soundscape
  */
 
 const I18N = {
   ja: {
-    appTitle: 'ブラウザ版ミニ Mitaka × 重力レンズ・ブラックホール',
+    appTitle: '18桁・対数宇宙ビューワー × 重力レンズ・ブラックホール',
     lblScale: '観測スケール',
     lblLight: '光速到達時間',
     lblRegion: '現在宙域',
@@ -22,7 +22,7 @@ const I18N = {
     agHint: 'シュヴァルツシルト計量の符号 α を反転し、光を内側ではなく外側へ曲げる「負質量・反重力レンズ」へ切り替えます。',
     lblMetric: '重力レンズ計量 α（負＝反重力 / 0＝平坦 / 正＝BH）',
     lblDisk: '降着円盤・ドップラービーミング強度',
-    lblTime: '時間進行（Mitaka タイムワープ）',
+    lblTime: '時間進行（タイムワープ倍率）',
     lblLabels: '天体ラベル・軌道ガイド表示',
     lblOrbit: '緩やかな自動公転カメラ',
     shortcuts: 'ドラッグ：360°移動 · ホイール：ズーム · <kbd>C</kbd> 自動飛行 · <kbd>G</kbd> 反重力 · <kbd>1</kbd>–<kbd>5</kbd> ワープ · <kbd>H</kbd> UI非表示',
@@ -40,7 +40,7 @@ const I18N = {
       {
         name: '太陽系 (Solar System)',
         title: '☀️ 太陽系（~5.2 AU / 43光分）',
-        desc: '太陽コロナを中心に、内惑星・地球・火星・木星（NB3 大赤斑テクスチャ）・環を持つ土星まで公転軌道ごと一望できるミニ Mitaka 太陽系ビュー。',
+        desc: '太陽コロナを中心に、内惑星・地球・火星・木星（NB3 大赤斑テクスチャ）・環を持つ土星まで公転軌道ごと一望できる太陽系ビュー。',
       },
       {
         name: 'いて座A* (Sagittarius A*)',
@@ -60,7 +60,7 @@ const I18N = {
     ],
   },
   en: {
-    appTitle: 'Browser Mini-Mitaka × Relativistic Black Hole',
+    appTitle: '18-Order Logarithmic Universe × Relativistic Black Hole',
     lblScale: 'SCALE SPAN',
     lblLight: 'LIGHT TRAVEL',
     lblRegion: 'COSMIC TIER',
@@ -76,7 +76,7 @@ const I18N = {
     agHint: 'Flips the sign of the Schwarzschild lensing metric α < 0, bending light rays outward like a theoretical negative-mass exotic-matter lens.',
     lblMetric: 'Lensing Metric α (-Antigrav / 0 Flat / +BH)',
     lblDisk: 'Accretion Disk & Doppler Beaming',
-    lblTime: 'Time Warp (Mitaka Speed)',
+    lblTime: 'Time Warp Multiplier',
     lblLabels: 'Astronomical Labels & Orbital Rings',
     lblOrbit: 'Gentle Auto-Orbit Camera',
     shortcuts: 'Drag: 360° Orbit · Scroll: Zoom · <kbd>C</kbd> Auto Tour · <kbd>G</kbd> Antigravity · <kbd>1</kbd>–<kbd>5</kbd> Warp · <kbd>H</kbd> Cinema',
@@ -94,7 +94,7 @@ const I18N = {
       {
         name: 'Solar System',
         title: '☀️ Solar System (~5.2 AU / 43 light-min)',
-        desc: 'Logarithmic Mitaka solar view featuring an animated plasma Sun, inner terrestrial worlds, Earth, Mars, Jupiter (NB3 Great Red Spot texture), and ringed Saturn with orbital ellipses.',
+        desc: 'Logarithmic solar system view featuring an animated plasma Sun, inner terrestrial worlds, Earth, Mars, Jupiter (NB3 Great Red Spot texture), and ringed Saturn with orbital ellipses.',
       },
       {
         name: 'Sagittarius A* (Black Hole)',
@@ -109,7 +109,7 @@ const I18N = {
       {
         name: 'Cosmic Web (13.8 Gly)',
         title: '🕸️ Observable Cosmic Web (13.8 Billion ly)',
-        desc: 'Superclusters of galaxies woven along dark-matter filaments across 18 orders of magnitude of continuous logarithmic Mitaka navigation.',
+        desc: 'Superclusters of galaxies woven along dark-matter filaments across 18 orders of magnitude of continuous logarithmic cosmic navigation.',
       },
     ],
   },
@@ -464,7 +464,7 @@ void renderSolarSystem(vec3 ro, vec3 rd, float weight, inout vec3 col) {
     hitMask = 1.0;
   }
 
-  // Mitaka orbital rings on ecliptic plane y = 0
+  // Orbital rings on ecliptic plane y = 0
   if (uShowOrbits > 0.5 && abs(rd.y) > 0.001) {
     float tPlane = -ro.y / rd.y;
     if (tPlane > 0.0 && tPlane < nearestT) {
@@ -676,7 +676,7 @@ void main() {
   vec3 up = cross(right, forward);
   vec3 rd = normalize(forward * 1.55 + right * ndc.x + up * ndc.y);
 
-  // Smooth Gaussian blend weights for the 5 Mitaka scale tiers
+  // Smooth Gaussian blend weights for the 5 logarithmic scale tiers
   float wEarth  = exp(-pow((uLogScale - 0.0) / 0.42, 2.0));
   float wSolar  = exp(-pow((uLogScale - 1.0) / 0.42, 2.0));
   float wBH     = exp(-pow((uLogScale - 2.0) / 0.45, 2.0));
@@ -963,7 +963,7 @@ function projectPoint(pos3, vp, w, h) {
   return [(x / wClip * 0.5 + 0.5) * w, (0.5 - y / wClip * 0.5) * h];
 }
 
-// ==================== MITAKA ASTRONOMICAL LABELS OVERLAY ====================
+// ==================== ASTRONOMICAL LABELS OVERLAY ====================
 function drawLabels(vp, w, h) {
   oCtx.clearRect(0, 0, w, h);
   if (!state.showLabels || state.hudHidden) return;
@@ -1242,7 +1242,7 @@ function stepCinemaTour(dt) {
   if (!state.tourActive) return;
   state.tourElapsed += dt;
   const t = state.tourElapsed;
-  // Smooth scripted 42-second Mitaka -> Black Hole -> Antigravity -> Cosmic Web showcase!
+  // Smooth scripted 42-second Earth -> Solar -> Black Hole -> Antigravity -> Cosmic Web showcase!
   if (t < 6.0) {
     state.targetScale = 0.0;
     state.targetPitch = 0.16 + Math.sin(t * 0.4) * 0.08;
@@ -1418,7 +1418,7 @@ function animate(now) {
     gl.disable(gl.BLEND);
   }
 
-  // PASS 3: Mitaka Astronomical Labels Overlay
+  // PASS 3: Astronomical Labels Overlay
   drawLabels(vp, overlay.width, overlay.height);
 
   requestAnimationFrame(animate);

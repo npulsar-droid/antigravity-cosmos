@@ -199,7 +199,7 @@ html, body {
   background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff;
 }
 
-/* Bottom Mitaka Scale Dock */
+/* Bottom Logarithmic Scale Dock */
 .scale-dock {
   position: fixed;
   left: 50%;
