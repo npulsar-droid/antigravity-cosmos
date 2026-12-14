@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANTIGRAVITY COSMOS — Mini Mitaka × General-Relativistic Black Hole (WebGL2)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="cosmosCanvas"></canvas>
+  <canvas id="overlayCanvas"></canvas>
+
+  <!-- Top Telemetry Bar -->
+  <header class="hud-top" id="hudTop">
+    <div class="title-block">
+      <div class="badge-row">
+        <span class="badge badge-cyan">ANTIGRAVITY COSMOS</span>
+        <span class="badge badge-amber" id="metricBadge">METRIC α = +1.00 (GRAVITY)</span>
+        <span class="badge badge-muted">WEBGL2 · ZERO DEPS</span>
+      </div>
+      <h1 data-i18n="appTitle">ブラウザ版ミニ Mitaka × 重力レンズ・ブラックホール</h1>
+    </div>
+
+    <div class="telemetry-readout">
+      <div class="tel-item">
+        <span class="tel-lbl" data-i18n="lblScale">観測スケール</span>
+        <strong class="tel-val" id="scaleDistVal">12,742 km</strong>
+      </div>
+      <div class="tel-item">
+        <span class="tel-lbl" data-i18n="lblLight">光速到達時間</span>
+        <strong class="tel-val accent-cyan" id="lightTimeVal">0.042 sec</strong>
+      </div>
+      <div class="tel-item">
+        <span class="tel-lbl" data-i18n="lblRegion">現在宙域</span>
+        <strong class="tel-val accent-amber" id="regionNameVal">地球軌道 (Earth Orbit)</strong>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button id="fpsBadge" class="pill-btn mono-pill" title="Click to toggle 60fps OBS / Ultra quality">⚡ OBS 60fps · -- FPS</button>
+      <button id="tourBtn" class="pill-btn" title="Auto 42s Cinema Tour (C)">🎬 <span data-i18n="tourOff">自動飛行 (C)</span></button>
+      <button id="recBtn" class="pill-btn" title="Direct Browser Video Capture">🔴 <span data-i18n="recOff">直録</span></button>
+      <button id="audioBtn" class="pill-btn">🔇 <span data-i18n="audioOff">宇宙音 OFF</span></button>
+      <button id="panelToggleBtn" class="pill-btn">⚙️ <span data-i18n="panelBtn">設定</span></button>
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button class="lang-btn active" data-lang="ja">🇯🇵 日本語</button>
+        <button class="lang-btn" data-lang="en">🇺🇸 EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Right Floating Physics & Mitaka Control Drawer -->
+  <aside class="control-panel" id="controlPanel">
+    <div class="panel-section">
+      <button id="antigravBtn" class="antigrav-btn" data-active="false">
+        <span class="ag-icon">⚡</span>
+        <span data-i18n="agBtnOff">ANTIGRAVITY モード（負の重力レンズ）: OFF</span>
+      </button>
+      <p class="panel-hint" data-i18n="agHint">
+        シュヴァルツシルト計量の符号 α を反転し、光を内側ではなく外側へ曲げる「負質量・反重力レンズ」へ切り替えます。
+      </p>
+    </div>
+
+    <div class="panel-section">
+      <div class="slider-row">
+        <div class="slider-head">
+          <span data-i18n="lblMetric">重力レンズ計量 α（負＝反重力 / 0＝平坦 / 正＝BH）</span>
+          <span id="alphaVal" class="mono-val">+1.00</span>
+        </div>
+        <input type="range" id="alphaSlider" min="-1.0" max="1.6" step="0.02" value="1.0" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span data-i18n="lblDisk">降着円盤・ドップラービーミング強度</span>
+          <span id="diskVal" class="mono-val">1.15</span>
+        </div>
+        <input type="range" id="diskSlider" min="0.0" max="2.0" step="0.05" value="1.15" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span data-i18n="lblTime">時間進行（Mitaka タイムワープ）</span>
+          <span id="timeVal" class="mono-val">1.0×</span>
+        </div>
+        <input type="range" id="timeSlider" min="0" max="12" step="0.2" value="1.0" />
+      </div>
+    </div>
+
+    <div class="panel-section toggles">
+      <label class="chk-row">
+        <input type="checkbox" id="labelsToggle" checked />
+        <span data-i18n="lblLabels">天体ラベル・軌道ガイド表示</span>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" id="autoOrbitToggle" checked />
+        <span data-i18n="lblOrbit">緩やかな自動公転カメラ</span>
+      </label>
+    </div>
+
+    <div class="panel-section info-card" id="infoCard">
+      <div class="info-title" id="infoTitle">🌍 地球軌道（高度 ~12,000 km）</div>
+      <p class="info-desc" id="infoDesc">
+        Nano Banana 3 が生成した正距円筒衛星マップから、大気のレイリー散乱・海面スペキュラ反射・夜側の都市光・月の公転をリアルタイム描画しています。
+      </p>
+    </div>
+
+    <div class="panel-footer">
+      <span data-i18n="shortcuts">ドラッグ：360°移動 · ホイール：ズーム · <kbd>C</kbd> 自動飛行 · <kbd>G</kbd> 反重力 · <kbd>1</kbd>–<kbd>5</kbd> ワープ · <kbd>H</kbd> UI非表示</span>
+    </div>
+  </aside>
+
+  <!-- Bottom Mitaka Logarithmic Scale Dock -->
+  <nav class="scale-dock" id="scaleDock" aria-label="Cosmic Scale Navigation">
+    <div class="scale-slider-wrap">
+      <span class="scale-edge">10⁴ km</span>
+      <input type="range" id="scaleSlider" min="0" max="4" step="0.002" value="2.0" />
+      <span class="scale-edge">13.8 Gly</span>
+    </div>
+    <div class="warp-buttons">
+      <button class="warp-btn" data-target="0.0">
+        <span class="w-key">1</span>
+        <span class="w-name" data-i18n="w0">🌍 地球軌道</span>
+        <span class="w-sub">10⁴ km</span>
+      </button>
+      <button class="warp-btn" data-target="1.0">
+        <span class="w-key">2</span>
+        <span class="w-name" data-i18n="w1">☀️ 太陽系</span>
+        <span class="w-sub">5.2 AU</span>
+      </button>
+      <button class="warp-btn active" data-target="2.0">
+        <span class="w-key">3</span>
+        <span class="w-name" data-i18n="w2">🕳️ ブラックホール</span>
+        <span class="w-sub">Sgr A* (GR)</span>
+      </button>
+      <button class="warp-btn" data-target="3.0">
+        <span class="w-key">4</span>
+        <span class="w-name" data-i18n="w3">🌌 天の川銀河</span>
+        <span class="w-sub">105,700 ly</span>
+      </button>
+      <button class="warp-btn" data-target="4.0">
+        <span class="w-key">5</span>
+        <span class="w-name" data-i18n="w4">🕸️ 大規模構造</span>
+        <span class="w-sub">13.8 Gly</span>
+      </button>
+    </div>
+    <div class="credit-mini">
+      Created by <strong>Pulsar-K</strong> · Nano Banana 3 Textures + WebGL2 Schwarzschild Raymarching + 80,000 GPU Stars · $0 Static
+    </div>
+  </nav>
+
+  <!-- Cinema Mode Restore Hint -->
+  <button id="restoreUiBtn" class="restore-ui-btn" hidden>HUD 表示 (H)</button>
+
+  <script src="app.js"></script>
+</body>
+</html>
